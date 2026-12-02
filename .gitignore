@@ -3,3 +3,5 @@ __pycache__/
 .agent/
 *.pyc
 .DS_Store
+05_rag/wellarchitected-framework.pdf
+05_rag/knowledge_base/
