@@ -49,10 +49,10 @@ def build() -> None:
             pages.append({"page": page_number})
     print(f"{len(reader.pages)} pages, {len(passages)} passages")
 
-    # 2. Turn every passage into a vector with Amazon Titan (eight calls at a time), and 3. store text, page and vector.
+    # 2. Turn every passage into a vector with Amazon Titan (four calls at a time), and 3. store text, page and vector.
     collection = open_collection(create=True)
     batch = 200
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         for i in range(0, len(passages), batch):
             part = slice(i, i + batch)
             vectors = list(pool.map(embed, passages[part]))

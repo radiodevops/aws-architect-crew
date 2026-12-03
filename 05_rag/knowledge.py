@@ -3,6 +3,7 @@ import os
 
 import boto3
 import chromadb
+from botocore.config import Config
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PDF_FILE = os.path.join(HERE, "wellarchitected-framework.pdf")
@@ -10,8 +11,13 @@ DB_PATH = os.path.join(HERE, "knowledge_base")
 COLLECTION = "well_architected"
 EMBEDDING_MODEL = "amazon.titan-embed-text-v2:0"
 
-# The same region Strands uses for the agent's model.
-bedrock = boto3.client("bedrock-runtime", region_name=boto3.Session().region_name or "us-west-2")
+# The same region Strands uses for the agent's model. Bedrock limits how many calls you can make per minute;
+# "adaptive" makes boto3 slow down and try again when it hits that limit, instead of giving up.
+bedrock = boto3.client(
+    "bedrock-runtime",
+    region_name=boto3.Session().region_name or "us-west-2",
+    config=Config(retries={"mode": "adaptive", "max_attempts": 10}),
+)
 
 
 def embed(text: str) -> list[float]:

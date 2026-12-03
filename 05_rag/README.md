@@ -14,7 +14,7 @@ The script:
 
 1. Downloads the [Well-Architected Framework PDF](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) into this folder.
 2. Splits each page into passages of about 1,000 characters, overlapping by 200, and keeps the page number with each one.
-3. Turns each passage into a vector with Amazon Titan Text Embeddings V2 on Bedrock, eight calls at a time.
+3. Turns each passage into a vector with Amazon Titan Text Embeddings V2 on Bedrock, four calls at a time. If your account's rate limit is low, the build slows down and retries by itself.
 4. Stores text, page and vector in a local ChromaDB database in `05_rag/knowledge_base/`.
 
 It takes a few minutes and costs a few cents. You need access to `amazon.titan-embed-text-v2:0` in your Region; Titan embeddings run in the Region you call them in, with no cross-Region profile.
