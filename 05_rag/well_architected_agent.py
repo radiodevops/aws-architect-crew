@@ -1,4 +1,4 @@
-from knowledge import embed, open_collection
+from knowledge import embed_question, open_collection
 from pretty import PrettyOutput
 from strands import Agent, tool
 
@@ -21,7 +21,7 @@ def search_well_architected(query: str) -> str:
     Returns:
         Three passages, each starting with its page reference, separated by blank lines.
     """
-    results = collection.query(query_embeddings=[embed(query)], n_results=3)
+    results = collection.query(query_embeddings=[embed_question(query)], n_results=3)
     pages = [meta["page"] for meta in results["metadatas"][0]]
     print(f'  searched "{query}"  ->  pages {pages}')
     return "\n\n".join(f"[Page {page}] {passage}" for page, passage in zip(pages, results["documents"][0]))

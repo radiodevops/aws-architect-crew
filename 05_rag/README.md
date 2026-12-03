@@ -1,4 +1,4 @@
-# Episode 5: RAG with ChromaDB and Amazon Titan embeddings
+# Episode 5: RAG with ChromaDB and embeddings from Amazon Bedrock
 
 Video: [VIDEO LINK]
 
@@ -14,10 +14,12 @@ The script:
 
 1. Downloads the [Well-Architected Framework PDF](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) into this folder.
 2. Splits each page into passages of about 1,000 characters, overlapping by 200, and keeps the page number with each one.
-3. Turns each passage into a vector with Amazon Titan Text Embeddings V2 on Bedrock, four calls at a time. If your account's rate limit is low, the build slows down and retries by itself.
+3. Turns the passages into vectors with Cohere Embed v4 on Bedrock, 96 passages per call. That's about 35 calls for the whole PDF, so a low requests-per-minute quota doesn't slow it down much. If Bedrock does throttle a call, boto3 waits and retries by itself.
 4. Stores text, page and vector in a local ChromaDB database in `05_rag/knowledge_base/`.
 
-It takes a few minutes and costs a few cents. You need access to `amazon.titan-embed-text-v2:0` in your Region; Titan embeddings run in the Region you call them in, with no cross-Region profile.
+It takes a few minutes and costs about 10 cents. It calls `global.cohere.embed-v4:0`, a global inference profile, so it works from any commercial Region. Cohere is a third-party model on Bedrock; the first call may set up a marketplace subscription in your account, which has no fee of its own.
+
+Why not Amazon Titan Text Embeddings V2? It takes one text per request. A new account often has a quota of 60 requests a minute for it, which makes 3,285 passages take close to an hour.
 
 ## Run it
 
@@ -35,14 +37,14 @@ Open `05_rag/wellarchitected-framework.pdf` at one of the pages the agent cites 
 
 | Part | What it does |
 |---|---|
-| `knowledge.py` | Shared by the other files: where the database is, and `embed()`, which sends one piece of text to Titan and gets 1,024 numbers back. |
+| `knowledge.py` | Shared by the other files: where the database is, and the two embedding functions. `embed_passages()` sends up to 96 passages in one call; `embed_question()` sends one question. Each text comes back as 1,024 numbers. |
 | `build_knowledge_base.py` | PDF to passages to vectors to ChromaDB. Run once. |
 | `search_only.py` | Embeds a question and asks ChromaDB for the three nearest passages. No language model is involved in the search. |
 | `search_well_architected` | The same search as a tool. It returns the passages with `[Page N]` in front of each. |
 | System prompt | Tells the agent to answer only from the search results, cite pages, and say so when the passages don't cover the question. |
 | `pretty.py` | Not about RAG. Prints one line per tool call and renders the agent's Markdown as real tables in the terminal. |
 
-ChromaDB can create vectors for you with a built-in local model. This episode passes its own vectors from Bedrock, so the same Titan model embeds the passages and the questions, and nothing is downloaded from outside AWS.
+ChromaDB can create vectors for you with a built-in local model. This episode passes its own vectors from Bedrock, so the same model on Bedrock embeds the passages and the questions, and nothing is downloaded from outside AWS. The model is told which is which (`search_document` or `search_query`), which improves the matches.
 
 The PDF and the `knowledge_base` folder are in `.gitignore`. Episode 6 reuses this knowledge base, so build it before you go on.
 

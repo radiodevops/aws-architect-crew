@@ -6,9 +6,8 @@ Run it once:
 
 import os
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 
-from knowledge import DB_PATH, PDF_FILE, embed, open_collection
+from knowledge import DB_PATH, PDF_FILE, embed_passages, open_collection
 from pypdf import PdfReader
 
 PDF_URL = "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/framework/wellarchitected-framework.pdf"
@@ -49,15 +48,14 @@ def build() -> None:
             pages.append({"page": page_number})
     print(f"{len(reader.pages)} pages, {len(passages)} passages")
 
-    # 2. Turn every passage into a vector with Amazon Titan (four calls at a time), and 3. store text, page and vector.
+    # 2. Turn the passages into vectors, 96 per call to Bedrock, and 3. store text, page and vector.
     collection = open_collection(create=True)
-    batch = 200
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        for i in range(0, len(passages), batch):
-            part = slice(i, i + batch)
-            vectors = list(pool.map(embed, passages[part]))
-            collection.add(ids=ids[part], documents=passages[part], metadatas=pages[part], embeddings=vectors)
-            print(f"  embedded {min(i + batch, len(passages))} of {len(passages)}")
+    batch = 96
+    for i in range(0, len(passages), batch):
+        part = slice(i, i + batch)
+        vectors = embed_passages(passages[part])
+        collection.add(ids=ids[part], documents=passages[part], metadatas=pages[part], embeddings=vectors)
+        print(f"  embedded {min(i + batch, len(passages))} of {len(passages)}")
 
     print(f"Done: {collection.count()} passages in {DB_PATH}")
 
