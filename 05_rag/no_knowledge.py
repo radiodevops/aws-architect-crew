@@ -1,6 +1,5 @@
-from strands import Agent
-
 from pretty import PrettyOutput
+from strands import Agent
 
 # The reviewer with nothing to search. It can only answer from what the model remembers.
 reviewer = Agent(

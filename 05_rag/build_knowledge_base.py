@@ -8,9 +8,8 @@ import os
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-from pypdf import PdfReader
-
 from knowledge import DB_PATH, PDF_FILE, embed, open_collection
+from pypdf import PdfReader
 
 PDF_URL = "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/framework/wellarchitected-framework.pdf"
 CHUNK_SIZE = 1000    # characters per passage

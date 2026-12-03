@@ -1,7 +1,6 @@
-from strands import Agent, tool
-
 from knowledge import embed, open_collection
 from pretty import PrettyOutput
+from strands import Agent, tool
 
 collection = open_collection()
 
