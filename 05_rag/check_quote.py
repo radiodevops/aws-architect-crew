@@ -10,7 +10,7 @@ pattern = re.compile(r"[^a-z0-9]+".join(words), re.IGNORECASE)
 
 stored = open_collection().get()
 hits = [(meta["page"], pattern.search(passage), passage) for passage, meta in zip(stored["documents"], stored["metadatas"])]
-hits = sorted((page, match, passage) for page, match, passage in hits if match)
+hits = sorted([hit for hit in hits if hit[1]], key=lambda hit: hit[0])
 
 if not hits:
     print("These words are not in the framework.")
