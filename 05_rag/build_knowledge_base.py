@@ -5,6 +5,7 @@ Run it once:
 """
 
 import os
+import unicodedata
 import urllib.request
 
 from knowledge import DB_PATH, PDF_FILE, embed_passages, open_collection
@@ -13,6 +14,7 @@ from pypdf import PdfReader
 PDF_URL = "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/framework/wellarchitected-framework.pdf"
 CHUNK_SIZE = 1000    # characters per passage
 CHUNK_OVERLAP = 200  # shared between neighbouring passages, so a sentence cut in two is still findable
+PAGE_HEADER = "AWS Well-Architected Framework Framework "  # printed at the top of every page
 
 
 def split_into_passages(text: str) -> list[str]:
@@ -42,6 +44,8 @@ def build() -> None:
     ids, passages, pages = [], [], []
     for page_number, page in enumerate(reader.pages, start=1):
         text = " ".join((page.extract_text() or "").split())
+        # The PDF stores "fi" and "ffi" as single special characters. NFKC turns them back into plain letters.
+        text = unicodedata.normalize("NFKC", text).removeprefix(PAGE_HEADER)
         for i, passage in enumerate(split_into_passages(text)):
             ids.append(f"page_{page_number}_{i}")
             passages.append(passage)
