@@ -39,6 +39,5 @@ reviewer("My production database runs in a single Availability Zone. What does t
 
 print("\n" + "-" * 60 + "\n")
 
-# A question the framework doesn't answer, although the model knows an answer from memory.
-# The honest reply is "it's not in the passages".
+# not in the framework
 reviewer("According to the Well-Architected Framework, what is the maximum size of a Lambda deployment package?")

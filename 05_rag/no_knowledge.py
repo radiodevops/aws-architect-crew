@@ -1,7 +1,6 @@
 from pretty import PrettyOutput
 from strands import Agent
 
-# The reviewer with nothing to search. It can only answer from what the model remembers.
 reviewer = Agent(
     callback_handler=PrettyOutput(),
     system_prompt="""You are an AWS Well-Architected reviewer.

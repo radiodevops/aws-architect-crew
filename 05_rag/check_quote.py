@@ -3,8 +3,7 @@ import sys
 
 from knowledge import open_collection
 
-# Does the framework contain these exact words? No model here either: a plain text search over the stored passages.
-# Usage: python 05_rag/check_quote.py "the words to look for"
+# usage: python 05_rag/check_quote.py "words to look for"
 words = re.findall(r"[a-z0-9]+", sys.argv[1].lower())
 pattern = re.compile(r"[^a-z0-9]+".join(words), re.IGNORECASE)
 

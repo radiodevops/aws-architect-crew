@@ -1,6 +1,5 @@
 from knowledge import embed_question, open_collection
 
-# No agent and no language model here. Just the search.
 question = "database in a single Availability Zone"
 
 vector = embed_question(question)
